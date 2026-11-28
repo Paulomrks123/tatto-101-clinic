@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { ArrowLeft, Copy, ExternalLink, LogOut, MessageCircle, ShieldCheck } from "lucide-react";
 
-const SESSION_KEY = "101clinic-admin-unlocked-v1";
 type Kind = "tatuagem" | "piercing";
 
 export function AdminPanel() {
@@ -17,9 +16,7 @@ export function AdminPanel() {
   function buildUrl() {
     if (!kind) return "";
     const params = new URLSearchParams();
-    // Somente dados do procedimento. Nunca incluir anamnese, saúde ou documentos pessoais.
     for (const [key, value] of Object.entries(details)) {
-      // O nome do cliente não deve aparecer no endereço compartilhável.
       if (key !== "cliente" && value.trim()) params.set(key, value.trim());
     }
     const query = params.toString();
@@ -51,7 +48,18 @@ export function AdminPanel() {
     catch { window.prompt("Copie o link da ficha:", url); }
   }
 
-  function logout() { sessionStorage.removeItem(SESSION_KEY); window.location.reload(); }
+  async function logout() {
+    try {
+      await fetch("/api/admin", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      });
+    } finally {
+      window.location.reload();
+    }
+  }
 
   const isTattoo = kind === "tatuagem";
   return <main data-admin-panel="true" className="min-h-screen bg-[#090b10] px-5 py-10 text-[#f5f5f2] md:px-8">
@@ -60,8 +68,8 @@ export function AdminPanel() {
         <div><p className="font-mono text-[10px] uppercase tracking-[.3em] text-cyan-200">101Clinic · Área restrita</p><h1 className="mt-2 font-display text-4xl">Painel administrativo</h1><p className="mt-2 text-sm text-white/50">Prepare a ficha antes de enviar ao cliente.</p></div>
         <button onClick={logout} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm text-white/70 hover:bg-white/5"><LogOut size={16}/> Sair</button>
       </header>
-      <section className="mt-8 rounded-2xl border border-amber-300/20 bg-amber-300/[.05] p-5">
-        <div className="flex gap-3"><ShieldCheck className="mt-1 shrink-0 text-cyan-200"/><div><h2 className="font-semibold">Aviso importante sobre segurança</h2><p className="mt-1 text-sm leading-6 text-white/70">Este painel usa apenas um bloqueio local do navegador: não é uma autenticação segura e não protege dados clínicos. Não armazene nem compartilhe informações pessoais ou de saúde por aqui. O cliente preenche a ficha no próprio aparelho e salva o PDF localmente; não há banco de dados nem envio automático das respostas.</p></div></div>
+      <section className="mt-8 rounded-2xl border border-cyan-300/20 bg-cyan-300/[.05] p-5">
+        <div className="flex gap-3"><ShieldCheck className="mt-1 shrink-0 text-cyan-200"/><div><h2 className="font-semibold">Acesso protegido pelo servidor</h2><p className="mt-1 text-sm leading-6 text-white/70">A entrada é validada no servidor e a sessão usa cookie seguro. As fichas e os PDFs continuam sendo preenchidos e gerados no aparelho do cliente, sem banco de dados.</p></div></div>
       </section>
 
       {!kind ? <section className="mt-8">
@@ -95,7 +103,6 @@ export function AdminPanel() {
         </div>
         <p className="mt-6 rounded-xl border border-amber-300/20 bg-amber-300/[.05] p-4 text-xs leading-5 text-amber-100/80">Privacidade: somente os detalhes do procedimento são enviados no link. Não coloque aqui dados pessoais, informações médicas, alergias, medicamentos ou respostas de saúde. Esses campos serão preenchidos diretamente pelo cliente na ficha.</p>
       </section>}
-      <p className="mt-8 text-xs leading-5 text-white/35">Sem backend, os links são acessíveis a quem os receber e os dados pré-preenchidos ficam visíveis na URL. A senha do painel é uma trava local deste navegador, não autenticação segura de servidor.</p>
     </div>
   </main>;
 }
