@@ -432,6 +432,19 @@ function Index() {
                 className="h-full w-full object-contain opacity-90"
               />
             </div>
+            <div className="mx-auto flex min-h-[38rem] w-full max-w-3xl flex-col items-center overflow-hidden text-center">
+            <div className="relative z-10 h-[20rem] w-full shrink-0 md:h-[24rem]">
+              <video
+                src="/497738465_1795781115714229.mp4"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-hidden="true"
+                className="block h-full w-full object-contain opacity-100"
+              />
+            </div>
             <div className="relative z-20 flex w-full flex-col items-center px-2 pb-8">
               <p className="reveal font-mono text-[11px] uppercase tracking-[0.35em] text-foreground/70">Sua próxima arte começa aqui</p>
               <SplitText className="mt-4 font-display text-6xl leading-[0.9] md:text-8xl" parts={["Vamos criar", { em: "algo único?" }]} />
