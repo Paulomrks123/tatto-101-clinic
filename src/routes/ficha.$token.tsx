@@ -181,3 +181,5 @@ function ClientForm() {
     </article>
   </main>;
 }
+
+// Commit de sincronização do botão de download do PDF.
