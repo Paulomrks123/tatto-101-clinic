@@ -50,7 +50,7 @@ export const Route = createFileRoute("/api/admin")({
       GET: async ({ request }) => {
         const secret = getAdminPassword();
         if (!secret) return json({ authenticated: false, error: "Administração ainda não configurada." }, 503);
-        return json({ authenticated: await hasValidSession(request, secret) });
+        return json({ authenticated: await hasValidSession(request, secret) }, 200, { "cache-control": "no-store" });
       },
       POST: async ({ request }) => {
         const secret = getAdminPassword();
