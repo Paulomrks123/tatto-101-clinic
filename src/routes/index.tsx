@@ -409,34 +409,32 @@ function Index() {
         </div>
       </section>
 
-      {/* CTA FINAL + CONTATO */}
+      {/* CTA FINAL + CONTATO — visual inspirado na HERO */}
       <section id="contato" className="grain relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0"><div className="aurora h-full w-full" /></div>
+        <div data-parallax="0.45" data-mouse="-12" className="absolute inset-0 will-change-transform">
+          <video
+            src="/497738465_1795781115714229.mp4"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            className="h-full w-full scale-[1.05] object-contain opacity-50"
+          />
+        </div>
+        <div data-parallax="0.25" data-mouse="18" className="pointer-events-none absolute -inset-[20%] will-change-transform">
+          <div className="aurora h-full w-full opacity-80" />
+        </div>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/30 to-ink" />
         <div className="pointer-events-none absolute left-1/2 top-24 h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2">
           <div className="anim-spin-slow absolute inset-0"><div className="arc-ring inset-0" /><div className="arc-ring inset-[18%]" /><div className="arc-ring inset-[34%]" /></div>
         </div>
         <div className="relative z-10 mx-auto max-w-7xl px-5 py-28 md:px-10 md:py-36">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="grain relative mx-auto h-[21rem] w-[30rem] max-w-full overflow-hidden" aria-label="Animação da 101Clinic">
-              <div className="absolute inset-0">
-                <video
-                  src="/497738465_1795781115714229.mp4"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  aria-hidden="true"
-                  className="h-full w-full object-contain opacity-50"
-                />
-              </div>
-              <div className="pointer-events-none absolute inset-0">
-                <div className="aurora h-full w-full opacity-80" />
-              </div>
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/30 to-ink" />
-            </div>
-            <SplitText className="mt-6 font-display text-6xl leading-[0.9] md:text-8xl" parts={["Tem uma ideia?", { em: "Vamos desenhar." }]} />
-            <p className="reveal mt-6 text-lg text-foreground/75">Conte o que você imagina. A gente responde com caminhos, valores e horários.</p>
+            <p className="reveal font-mono text-[11px] uppercase tracking-[0.35em] text-foreground/70">Sua próxima arte começa aqui</p>
+            <SplitText className="mt-4 font-display text-6xl leading-[0.9] md:text-8xl" parts={["Vamos criar", { em: "algo único?" }]} />
+            <p className="reveal mt-6 text-lg text-foreground/75">Conte sua ideia. Vamos conversar sobre o desenho, os detalhes e o melhor caminho para tirar seu projeto do papel.</p>
             <a href={waLink(WA_DEFAULT)} target="_blank" rel="noopener" className="btn-metal reveal mt-10 inline-flex items-center gap-2 px-9 py-5 text-lg font-bold">
               <MessageCircle size={20} /> Chamar no WhatsApp
             </a>
