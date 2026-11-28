@@ -71,6 +71,8 @@ function ClientForm() {
   function clearSignature(){const c=canvasRef.current;const ctx=c?.getContext("2d");if(c&&ctx)ctx.clearRect(0,0,c.width,c.height);setSigned(false);}
   async function printForm(){
     setSaved(false);
+    // Abre uma aba imediatamente para reduzir o risco de bloqueio do navegador.
+    const previewWindow = window.open("about:blank", "_blank");
     try {
       const loadPdf = () => new Promise<void>((resolve, reject) => {
         if ((window as any).jspdf?.jsPDF) return resolve();
@@ -139,7 +141,25 @@ function ClientForm() {
       } else addLine("Assinatura: ", "Não registrada");
       addLine("Assinatura do responsável legal: ", "________________________________________");
       addLine("Data: ", answers.dataFicha || new Date().toLocaleDateString("pt-BR"));
-      pdf.save(`ficha-${kind}-101clinic.pdf`);
+      const fileName = `ficha-${kind}-101clinic.pdf`;
+      const pdfBlob = pdf.output("blob");
+      const pdfUrl = URL.createObjectURL(pdfBlob);
+
+      // Inicia o download do arquivo.
+      const downloadLink = document.createElement("a");
+      downloadLink.href = pdfUrl;
+      downloadLink.download = fileName;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+
+      // Abre o PDF em outra aba quando o navegador permitir.
+      if (previewWindow) {
+        previewWindow.location.href = pdfUrl;
+      }
+
+      // Libera a URL temporária depois que o navegador tiver tempo de abrir/baixar.
+      window.setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
       setSaved(true);
     } catch (error) {
       console.error(error);
