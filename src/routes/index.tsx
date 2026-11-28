@@ -429,7 +429,7 @@ function Index() {
                 playsInline
                 preload="auto"
                 aria-hidden="true"
-                className="block h-full w-full object-contain opacity-100"
+                className="block h-full w-full object-contain opacity-50 mix-blend-screen"
               />
             </div>
             <div className="relative z-20 flex w-full flex-col items-center px-2 pb-8">
