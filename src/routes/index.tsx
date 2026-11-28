@@ -419,8 +419,8 @@ function Index() {
           <div className="anim-spin-slow absolute inset-0"><div className="arc-ring inset-0" /><div className="arc-ring inset-[18%]" /><div className="arc-ring inset-[34%]" /></div>
         </div>
         <div className="relative z-10 mx-auto max-w-7xl px-5 py-28 md:px-10 md:py-36">
-          <div className="relative isolate mx-auto flex min-h-[34rem] w-full max-w-3xl flex-col items-center justify-center overflow-hidden text-center">
-            <div data-parallax="0.45" data-mouse="-12" className="pointer-events-none absolute inset-0 z-0 will-change-transform">
+          <div className="relative mx-auto flex min-h-[38rem] w-full max-w-3xl flex-col items-center overflow-hidden text-center">
+            <div data-parallax="0.45" data-mouse="-12" className="pointer-events-none relative z-10 h-[18rem] w-full shrink-0 will-change-transform md:h-[22rem]">
               <video
                 src="/497738465_1795781115714229.mp4"
                 autoPlay
@@ -429,11 +429,10 @@ function Index() {
                 playsInline
                 preload="auto"
                 aria-hidden="true"
-                className="h-full w-full -translate-y-8 scale-[1.05] object-contain opacity-65"
+                className="h-full w-full object-contain opacity-90"
               />
             </div>
-            <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-ink/35 via-ink/20 to-ink/55" />
-            <div className="relative z-20 flex w-full flex-col items-center">
+            <div className="relative z-20 flex w-full flex-col items-center px-2 pb-8">
               <p className="reveal font-mono text-[11px] uppercase tracking-[0.35em] text-foreground/70">Sua próxima arte começa aqui</p>
               <SplitText className="mt-4 font-display text-6xl leading-[0.9] md:text-8xl" parts={["Vamos criar", { em: "algo único?" }]} />
               <p className="reveal mt-6 text-lg text-foreground/75">Conte sua ideia. Vamos conversar sobre o desenho, os detalhes e o melhor caminho para tirar seu projeto do papel.</p>
