@@ -411,7 +411,7 @@ function Index() {
 
       {/* CTA FINAL + CONTATO — visual inspirado na HERO */}
       <section id="contato" className="grain relative overflow-hidden">
-        <div data-parallax="0.45" data-mouse="-12" className="absolute inset-0 will-change-transform">
+        <div data-parallax="0.45" data-mouse="-12" className="absolute inset-x-0 top-0 h-[94svh] will-change-transform">
           <video
             src="/497738465_1795781115714229.mp4"
             autoPlay
@@ -420,7 +420,7 @@ function Index() {
             playsInline
             preload="auto"
             aria-hidden="true"
-            className="h-full w-full scale-[1.05] object-contain opacity-50"
+            className="h-full w-full -translate-y-32 scale-[1.05] object-contain opacity-50"
           />
         </div>
         <div data-parallax="0.25" data-mouse="18" className="pointer-events-none absolute -inset-[20%] will-change-transform">
