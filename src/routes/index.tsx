@@ -419,20 +419,7 @@ function Index() {
           <div className="anim-spin-slow absolute inset-0"><div className="arc-ring inset-0" /><div className="arc-ring inset-[18%]" /><div className="arc-ring inset-[34%]" /></div>
         </div>
         <div className="relative z-10 mx-auto max-w-7xl px-5 py-28 md:px-10 md:py-36">
-          <div className="relative mx-auto flex min-h-[38rem] w-full max-w-3xl flex-col items-center overflow-hidden text-center">
-            <div data-parallax="0.45" data-mouse="-12" className="pointer-events-none relative z-10 h-[18rem] w-full shrink-0 will-change-transform md:h-[22rem]">
-              <video
-                src="/497738465_1795781115714229.mp4"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                aria-hidden="true"
-                className="h-full w-full object-contain opacity-90"
-              />
-            </div>
-            <div className="mx-auto flex min-h-[38rem] w-full max-w-3xl flex-col items-center overflow-hidden text-center">
+          <div className="mx-auto flex min-h-[38rem] w-full max-w-3xl flex-col items-center overflow-hidden text-center">
             <div className="relative z-10 h-[20rem] w-full shrink-0 md:h-[24rem]">
               <video
                 src="/497738465_1795781115714229.mp4"
@@ -454,6 +441,7 @@ function Index() {
               </a>
             </div>
           </div>
+        </div>
 
           <div className="mt-24 grid gap-6 md:grid-cols-5">
             <div className="reveal surface-premium rounded-3xl p-7 md:col-span-2">
