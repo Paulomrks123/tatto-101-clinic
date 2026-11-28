@@ -411,18 +411,6 @@ function Index() {
 
       {/* CTA FINAL + CONTATO — visual inspirado na HERO */}
       <section id="contato" className="grain relative overflow-hidden">
-        <div data-parallax="0.45" data-mouse="-12" className="absolute inset-x-0 top-0 h-[94svh] will-change-transform">
-          <video
-            src="/497738465_1795781115714229.mp4"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            aria-hidden="true"
-            className="h-full w-full -translate-y-32 scale-[1.05] object-contain opacity-50"
-          />
-        </div>
         <div data-parallax="0.25" data-mouse="18" className="pointer-events-none absolute -inset-[20%] will-change-transform">
           <div className="aurora h-full w-full opacity-80" />
         </div>
@@ -431,7 +419,20 @@ function Index() {
           <div className="anim-spin-slow absolute inset-0"><div className="arc-ring inset-0" /><div className="arc-ring inset-[18%]" /><div className="arc-ring inset-[34%]" /></div>
         </div>
         <div className="relative z-10 mx-auto max-w-7xl px-5 py-28 md:px-10 md:py-36">
-          <div className="mx-auto max-w-3xl text-center">
+          <div className="relative isolate mx-auto flex min-h-[34rem] w-full max-w-3xl flex-col items-center justify-center overflow-hidden text-center">
+            <div data-parallax="0.45" data-mouse="-12" className="absolute inset-0 -z-10 will-change-transform">
+              <video
+                src="/497738465_1795781115714229.mp4"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-hidden="true"
+                className="h-full w-full -translate-y-8 scale-[1.05] object-contain opacity-50"
+              />
+            </div>
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-ink/60 via-ink/30 to-ink/80" />
             <p className="reveal font-mono text-[11px] uppercase tracking-[0.35em] text-foreground/70">Sua próxima arte começa aqui</p>
             <SplitText className="mt-4 font-display text-6xl leading-[0.9] md:text-8xl" parts={["Vamos criar", { em: "algo único?" }]} />
             <p className="reveal mt-6 text-lg text-foreground/75">Conte sua ideia. Vamos conversar sobre o desenho, os detalhes e o melhor caminho para tirar seu projeto do papel.</p>
