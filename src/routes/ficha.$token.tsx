@@ -69,7 +69,83 @@ function ClientForm() {
     if(!drawing.current)return; const canvas=canvasRef.current; const ctx=canvas?.getContext("2d"); if(!canvas||!ctx)return; const r=canvas.getBoundingClientRect(); ctx.lineWidth=3; ctx.lineCap="round"; ctx.strokeStyle="#0f172a"; ctx.lineTo((e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height); ctx.stroke(); setSigned(true);
   }
   function clearSignature(){const c=canvasRef.current;const ctx=c?.getContext("2d");if(c&&ctx)ctx.clearRect(0,0,c.width,c.height);setSigned(false);}
-  function printForm(){setSaved(true);window.setTimeout(()=>window.print(),100);}
+  async function printForm(){
+    setSaved(false);
+    try {
+      const loadPdf = () => new Promise<void>((resolve, reject) => {
+        if ((window as any).jspdf?.jsPDF) return resolve();
+        const existing = document.querySelector<HTMLScriptElement>('script[data-jspdf]');
+        if (existing) {
+          existing.addEventListener("load", () => resolve(), { once: true });
+          existing.addEventListener("error", () => reject(new Error("Não foi possível carregar o gerador de PDF.")), { once: true });
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js";
+        script.dataset.jspdf = "true";
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("Não foi possível carregar o gerador de PDF."));
+        document.head.appendChild(script);
+      });
+      await loadPdf();
+      const JsPdf = (window as any).jspdf.jsPDF;
+      const pdf = new JsPdf({ unit: "mm", format: "a4" });
+      const margin = 15;
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      let y = 18;
+      const addLine = (label: string, value: string) => {
+        const text = pdf.splitTextToSize(label + value, pageWidth - margin * 2);
+        const height = text.length * 5;
+        if (y + height > pageHeight - margin) { pdf.addPage(); y = 18; }
+        pdf.text(text, margin, y);
+        y += height + 2;
+      };
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(17);
+      pdf.text(title + " | 101Clinic", margin, y);
+      y += 10;
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(10);
+      addLine("Data do preenchimento: ", answers.dataFicha || new Date().toLocaleDateString("pt-BR"));
+      addLine("Horário da geração: ", new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
+      y += 3;
+      pdf.setFont("helvetica", "bold"); pdf.text("1. Identificação e procedimento", margin, y); y += 7;
+      pdf.setFont("helvetica", "normal");
+      for (const [key, label] of fields) addLine(label.replace(" *", "") + ": ", answers[key] || "Não informado");
+      addLine("Profissional responsável: ", answers.profissional || "Não informado");
+      y += 3;
+      if (y > pageHeight - 35) { pdf.addPage(); y = 18; }
+      pdf.setFont("helvetica", "bold"); pdf.text("2. Saúde e segurança", margin, y); y += 7;
+      pdf.setFont("helvetica", "normal");
+      health.forEach((question, i) => {
+        addLine((i + 1) + ". " + question + " — ", answers[`h${i}`] || "Sem resposta");
+        if (answers[`d${i}`]) addLine("Detalhes: ", answers[`d${i}`]);
+      });
+      addLine("Observações: ", answers.obs || "Nenhuma");
+      y += 3;
+      if (y > pageHeight - 45) { pdf.addPage(); y = 18; }
+      pdf.setFont("helvetica", "bold"); pdf.text("3. Consentimento", margin, y); y += 7;
+      pdf.setFont("helvetica", "normal");
+      addLine("", "Declaro que as informações fornecidas são verdadeiras e completas até onde sei, que recebi explicações sobre o procedimento, riscos, cicatrização e cuidados, e que autorizo sua realização após avaliação presencial pelo profissional.");
+      addLine("Consentimento confirmado: ", accepted ? "Sim" : "Não");
+      y += 3;
+      if (y > pageHeight - 45) { pdf.addPage(); y = 18; }
+      pdf.setFont("helvetica", "bold"); pdf.text("4. Assinatura", margin, y); y += 7;
+      const signature = canvasRef.current;
+      if (signature && signed) {
+        pdf.addImage(signature.toDataURL("image/jpeg", 0.9), "JPEG", margin, y, 75, 19);
+        y += 23;
+      } else addLine("Assinatura: ", "Não registrada");
+      addLine("Assinatura do responsável legal: ", "________________________________________");
+      addLine("Data: ", answers.dataFicha || new Date().toLocaleDateString("pt-BR"));
+      pdf.save(`ficha-${kind}-101clinic.pdf`);
+      setSaved(true);
+    } catch (error) {
+      console.error(error);
+      alert("Não foi possível gerar o PDF. Verifique sua conexão e tente novamente.");
+    }
+  }
   const fieldClass="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-cyan-600";
   if (!validToken) return <main className="flex min-h-screen items-center justify-center bg-[#f3f5f7] px-5 text-slate-900"><section className="max-w-md rounded-2xl bg-white p-8 text-center shadow-sm"><h1 className="text-2xl font-semibold">Ficha não encontrada</h1><p className="mt-3 text-sm text-slate-600">O tipo de ficha informado é inválido. Solicite um novo link à 101Clinic.</p><Link to="/" className="mt-6 inline-block text-sm text-cyan-800 underline">Voltar ao site</Link></section></main>;
 
@@ -94,11 +170,11 @@ function ClientForm() {
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900"><ShieldCheck className="mb-2" size={18}/> Este formulário não envia nem armazena suas respostas no site. Salve ou baixe o PDF no seu aparelho e confira se todas as informações e a assinatura estão corretas. A assinatura desenhada é uma confirmação visual e pode não atender, sozinha, a todos os requisitos legais.</div>
         <section className="rounded-xl border border-cyan-200 bg-cyan-50 p-4 text-sm leading-6 text-cyan-950">
           <h2 className="font-semibold">Atenção: envio da ficha à 101Clinic</h2>
-          <p className="mt-2">Depois de baixar e abrir o PDF, confira se o documento está completo e legível. Em seguida, volte a esta conversa e anexe o PDF no WhatsApp oficial da 101Clinic, junto com uma foto legível do seu documento de identificação (RG ou CPF). Se o atendimento for de menor de idade, envie também os documentos do menor e do responsável legal, conforme orientação da clínica.</p>
+          <p className="mt-2">Depois que o PDF for baixado, abra o arquivo e confira se o documento está completo e legível. Em seguida, volte a esta conversa e anexe o PDF no WhatsApp oficial da 101Clinic, junto com uma foto legível do seu documento de identificação (RG ou CPF). Se o atendimento for de menor de idade, envie também os documentos do menor e do responsável legal, conforme orientação da clínica.</p>
           <p className="mt-2 text-xs">Envie documentos somente pelo WhatsApp oficial da 101Clinic e apenas os documentos necessários. Confira se está enviando os arquivos corretos antes de confirmar o envio.</p>
         </section>
-        <div className="flex flex-col gap-3 sm:flex-row print:hidden"><button type="submit" disabled={!signed||!accepted} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white disabled:opacity-40"><Download size={17}/> Baixar PDF e abrir</button><a href={waLink(`Olá, 101Clinic! Preenchi e assinei minha ficha de ${kind}. Estou anexando o PDF. ${"Se solicitado pela clínica, também enviarei a foto do meu documento de identificação."}`)} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold"><MessageCircle size={17}/> Enviar ficha via WhatsApp</a></div>
-        {saved&&<p className="text-sm text-emerald-700 print:hidden"><CheckCircle2 className="mr-2 inline" size={16}/> Na tela que abrir, escolha “Salvar como PDF” para baixar o documento. Depois abra o PDF salvo, confira a ficha e anexe o arquivo na conversa do WhatsApp para enviar à 101Clinic.</p>}
+        <div className="flex flex-col gap-3 sm:flex-row print:hidden"><button type="submit" disabled={!signed||!accepted} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white disabled:opacity-40"><Download size={17}/> Baixar PDF</button><a href={waLink(`Olá, 101Clinic! Preenchi e assinei minha ficha de ${kind}. Estou anexando o PDF. ${"Se solicitado pela clínica, também enviarei a foto do meu documento de identificação."}`)} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold"><MessageCircle size={17}/> Enviar ficha via WhatsApp</a></div>
+        {saved&&<p className="text-sm text-emerald-700 print:hidden"><CheckCircle2 className="mr-2 inline" size={16}/> PDF baixado! Abra o arquivo no seu aparelho, confira a ficha e anexe-o na conversa do WhatsApp para enviar à 101Clinic.</p>}
       </form>
       <footer className="mt-8 border-t border-slate-200 pt-5 text-xs text-slate-400 print:mt-5">101Clinic · Documento preenchido pelo cliente · Guarde o PDF em local protegido.</footer>
       <div className="mt-6 print:hidden"><Link to="/" className="text-sm text-cyan-800 underline">Voltar ao site</Link></div>
